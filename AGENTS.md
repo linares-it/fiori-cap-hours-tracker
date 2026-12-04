@@ -10,17 +10,18 @@ Este archivo gobierna el desarrollo asistido por agentes en este repositorio. To
 
 ## 1. Contexto del Proyecto y Stack
 
+- **Estructura del repositorio:** El proyecto SAP CAP + SAPUI5 reside en `src/` (`src/package.json`, `src/db/`, `src/srv/`, `src/app/`). La carpeta `docs/assets/` en la raíz aloja las capturas de pantalla del `README.md`.
 - **Backend:** SAP Cloud Application Programming Model (`@sap/cds`, Node.js), servicio OData V4 (`/odata/v4/tracker`) y SQLite (`@cap-js/sqlite`).
-- **Frontend:** SAPUI5 / OpenUI5 MVC con tema `sap_horizon`, servido directamente desde `app/` (`app/webapp/`).
-- **Entorno local:** Windows / PowerShell y VS Code (`npx cds watch`).
-- **Despliegue:** Servicio único monolítico en Render (sin CORS).
+- **Frontend:** SAPUI5 / OpenUI5 MVC con tema `sap_horizon`, servido directamente desde `src/app/` (`src/app/webapp/`).
+- **Entorno local:** Windows / PowerShell y VS Code (`cd src; npx cds watch`).
+- **Despliegue:** Servicio único monolítico en Render con Root Directory `src` (sin CORS).
 - **Idioma obligatorio:** Español para documentación (`README.md`, comentarios relevantes), interfaz de usuario (`i18n`) y mensajes de commit.
 
 ---
 
 ## 2. Privacidad y Archivos Protegidos
 
-- **Repositorio público:** Toda información en `db/data/*.csv` debe ser siempre **ficticia y anonimizada**. Nunca incluir nombres reales de clientes, personas, credenciales ni datos productivos reales.
+- **Repositorio público:** Toda información en `src/db/data/*.csv` debe ser siempre **ficticia y anonimizada**. Nunca incluir nombres reales de clientes, personas, credenciales ni datos productivos reales.
 - **Archivos prohibidos en Git:** NUNCA agregar al staging ni commitear:
   - `*.sqlite`
   - `*.db`
@@ -43,8 +44,11 @@ Este archivo gobierna el desarrollo asistido por agentes en este repositorio. To
 3. **Commits atómicos:**
    - Realiza commits pequeños, atómicos y descriptivos **en español**, únicamente dentro de la rama de trabajo.
 4. **Verificaciones previas al cierre:**
-   - Antes de dar por terminada la tarea, valida que no existan errores de sintaxis en CDS ni JS (`npx cds build` o compilación CDS + `node -c` / verificación de arranque) y revisa `git status`.
-   - Limpia artefactos temporales de build como `gen/` si se generaron localmente durante la validación y no deben quedar en el árbol de trabajo.
+   - Antes de dar por terminada la tarea, valida desde `src/` que no existan errores de sintaxis en CDS ni JS y revisa `git status`:
+     - Compilación CDS desde `src/`: `cd src; npx cds compile srv/ --to edmx` (o `npx cds build`).
+     - Validación de sintaxis JS con `node -c` en `src/srv/` y `src/app/` (por ejemplo `node -c src/srv/tracker-service.js`, `src/app/webapp/Component.js`, `src/app/webapp/controller/Main.controller.js`, `src/app/webapp/model/formatter.js`).
+     - Verificación de arranque desde `src/` (`npx cds watch`) cuando corresponda.
+   - Limpia artefactos temporales de build como `src/gen/` o `gen/` si se generaron localmente durante la validación y no deben quedar en el árbol de trabajo.
 5. **Sin merge ni push automáticos:**
    - Al finalizar el trabajo **NO** hagas `merge` ni `push`.
    - Las ramas de trabajo **nunca** se publican en el remoto.
