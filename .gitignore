@@ -1,0 +1,8 @@
+node_modules/
+*.sqlite
+*.db
+.env
+*.xlsx
+gen/
+_out/
+dist/

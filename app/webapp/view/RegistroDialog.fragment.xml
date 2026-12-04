@@ -1,0 +1,131 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form">
+
+    <Dialog
+        id="registroDialog"
+        title="{= ${form>/mode} === 'edit' ? ${i18n>dialogEditTitle} : ${i18n>dialogCreateTitle} }"
+        contentWidth="560px"
+        resizable="true"
+        draggable="true"
+        busy="{form>/saving}"
+        busyIndicatorDelay="0">
+
+        <content>
+            <f:SimpleForm
+                id="registroForm"
+                editable="true"
+                layout="ResponsiveGridLayout"
+                labelSpanXL="4"
+                labelSpanL="4"
+                labelSpanM="4"
+                labelSpanS="12"
+                emptySpanXL="0"
+                emptySpanL="0"
+                emptySpanM="0"
+                emptySpanS="0"
+                columnsXL="1"
+                columnsL="1"
+                columnsM="1">
+                <f:content>
+                    <Label text="{i18n>fieldCodigo}" required="true" />
+                    <Input
+                        id="inputCodigo"
+                        value="{form>/codigo}"
+                        placeholder="{i18n>fieldCodigoPlaceholder}"
+                        valueState="{form>/errors/codigo}"
+                        maxLength="40" />
+
+                    <Label text="{i18n>fieldCliente}" required="true" />
+                    <ComboBox
+                        id="inputCliente"
+                        width="100%"
+                        selectedKey="{form>/cliente_ID}"
+                        placeholder="{i18n>fieldClientePlaceholder}"
+                        valueState="{form>/errors/cliente_ID}"
+                        items="{
+                            path: '/Clientes',
+                            parameters: { $orderby: 'nombre asc' }
+                        }">
+                        <core:Item key="{ID}" text="{nombre}" />
+                    </ComboBox>
+
+                    <Label text="{i18n>fieldTipo}" required="true" />
+                    <ComboBox
+                        id="inputTipo"
+                        width="100%"
+                        selectedKey="{form>/tipo_code}"
+                        placeholder="{i18n>fieldTipoPlaceholder}"
+                        valueState="{form>/errors/tipo_code}"
+                        items="{
+                            path: '/TiposTicket',
+                            parameters: { $orderby: 'name asc' }
+                        }">
+                        <core:Item key="{code}" text="{name} ({code})" />
+                    </ComboBox>
+
+                    <Label text="{i18n>fieldFecha}" required="true" />
+                    <DatePicker
+                        id="inputFecha"
+                        width="100%"
+                        value="{form>/fecha}"
+                        valueFormat="yyyy-MM-dd"
+                        displayFormat="dd/MM/yyyy"
+                        valueState="{form>/errors/fecha}" />
+
+                    <Label text="{i18n>fieldFuncional}" />
+                    <Input
+                        id="inputFuncional"
+                        value="{form>/funcional}"
+                        placeholder="{i18n>fieldFuncionalPlaceholder}"
+                        maxLength="120" />
+
+                    <Label text="{i18n>fieldServiceManager}" required="true" />
+                    <ComboBox
+                        id="inputServiceManager"
+                        width="100%"
+                        selectedKey="{form>/serviceManager_ID}"
+                        placeholder="{i18n>fieldServiceManagerPlaceholder}"
+                        valueState="{form>/errors/serviceManager_ID}"
+                        items="{
+                            path: '/ServiceManagers',
+                            parameters: { $orderby: 'nombre asc' }
+                        }">
+                        <core:Item key="{ID}" text="{nombre}" />
+                    </ComboBox>
+
+                    <Label text="{i18n>fieldHH}" required="true" />
+                    <Input
+                        id="inputHH"
+                        type="Number"
+                        value="{form>/hh}"
+                        placeholder="{i18n>fieldHHPlaceholder}"
+                        valueState="{form>/errors/hh}" />
+
+                    <Label text="{i18n>fieldDescripcion}" />
+                    <TextArea
+                        id="inputDescripcion"
+                        value="{form>/descripcion}"
+                        placeholder="{i18n>fieldDescripcionPlaceholder}"
+                        rows="3"
+                        maxLength="500" />
+                </f:content>
+            </f:SimpleForm>
+        </content>
+
+        <beginButton>
+            <Button
+                id="btnDialogSave"
+                text="{i18n>btnSave}"
+                type="Emphasized"
+                press=".onSaveDialog" />
+        </beginButton>
+        <endButton>
+            <Button
+                id="btnDialogCancel"
+                text="{i18n>btnCancel}"
+                press=".onCloseDialog" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

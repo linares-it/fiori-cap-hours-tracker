@@ -1,0 +1,275 @@
+<mvc:View
+    controllerName="sap.tracker.hh.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    displayBlock="true">
+
+    <App id="app">
+        <Page
+            id="mainPage"
+            title="{i18n>appTitle}"
+            busy="{app>/busy}"
+            busyIndicatorDelay="0">
+
+            <headerContent>
+                <Button
+                    id="btnExportExcel"
+                    text="{i18n>btnExportExcel}"
+                    icon="sap-icon://excel-attachment"
+                    press=".onExportExcel" />
+                <Button
+                    id="btnRegistrarHH"
+                    text="{i18n>btnRegistrarHH}"
+                    type="Emphasized"
+                    icon="sap-icon://add"
+                    press=".onOpenCreateDialog" />
+            </headerContent>
+
+            <content>
+                <VBox class="trackerContent">
+
+                    <!-- Cabecera KPI -->
+                    <HBox class="trackerKpiRow" wrap="Wrap">
+                        <GenericTile
+                            id="tileTotalHH"
+                            class="trackerKpiTile"
+                            header="{i18n>kpiTotalHH}"
+                            subheader="{i18n>kpiTotalHHSub}"
+                            frameType="OneByOne">
+                            <TileContent unit="HH">
+                                <NumericContent
+                                    value="{app>/kpi/totalHH}"
+                                    valueColor="Neutral"
+                                    icon="sap-icon://time-entry-request"
+                                    withMargin="false" />
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile
+                            id="tileTotalTickets"
+                            class="trackerKpiTile"
+                            header="{i18n>kpiTotalTickets}"
+                            subheader="{i18n>kpiTotalTicketsSub}"
+                            frameType="OneByOne">
+                            <TileContent unit="Tickets">
+                                <NumericContent
+                                    value="{app>/kpi/totalTickets}"
+                                    valueColor="Good"
+                                    icon="sap-icon://list"
+                                    withMargin="false" />
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile
+                            id="tileEvoPryHH"
+                            class="trackerKpiTile"
+                            header="{i18n>kpiEvoPryHH}"
+                            subheader="{i18n>kpiEvoPryHHSub}"
+                            frameType="OneByOne">
+                            <TileContent unit="HH">
+                                <NumericContent
+                                    value="{app>/kpi/evoPryHH}"
+                                    valueColor="Good"
+                                    icon="sap-icon://trend-up"
+                                    withMargin="false" />
+                            </TileContent>
+                        </GenericTile>
+
+                        <GenericTile
+                            id="tileIncSopHH"
+                            class="trackerKpiTile"
+                            header="{i18n>kpiIncSopHH}"
+                            subheader="{i18n>kpiIncSopHHSub}"
+                            frameType="OneByOne">
+                            <TileContent unit="HH">
+                                <NumericContent
+                                    value="{app>/kpi/incSopHH}"
+                                    valueColor="Critical"
+                                    icon="sap-icon://alert"
+                                    withMargin="false" />
+                            </TileContent>
+                        </GenericTile>
+                    </HBox>
+
+                    <!-- Barra de Filtros -->
+                    <Panel
+                        id="filterPanel"
+                        headerText="{i18n>filterTitle}"
+                        expandable="true"
+                        expanded="true"
+                        class="trackerFilterPanel">
+                        <content>
+                            <HBox class="trackerFilterGrid" renderType="Bare">
+                                <VBox class="trackerFilterItem">
+                                    <Label text="{i18n>filterClienteLabel}" labelFor="filterCliente" />
+                                    <ComboBox
+                                        id="filterCliente"
+                                        width="100%"
+                                        placeholder="{i18n>filterClientePlaceholder}"
+                                        selectedKey="{app>/filters/clienteId}"
+                                        showClearIcon="true"
+                                        selectionChange=".onFilterChange"
+                                        change=".onFilterChange"
+                                        items="{
+                                            path: '/Clientes',
+                                            parameters: { $orderby: 'nombre asc' }
+                                        }">
+                                        <core:Item key="{ID}" text="{nombre}" />
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox class="trackerFilterItem">
+                                    <Label text="{i18n>filterTipoLabel}" labelFor="filterTipo" />
+                                    <ComboBox
+                                        id="filterTipo"
+                                        width="100%"
+                                        placeholder="{i18n>filterTipoPlaceholder}"
+                                        selectedKey="{app>/filters/tipoCode}"
+                                        showClearIcon="true"
+                                        selectionChange=".onFilterChange"
+                                        change=".onFilterChange"
+                                        items="{
+                                            path: '/TiposTicket',
+                                            parameters: { $orderby: 'name asc' }
+                                        }">
+                                        <core:Item key="{code}" text="{name} ({code})" />
+                                    </ComboBox>
+                                </VBox>
+
+                                <VBox class="trackerFilterItem">
+                                    <Label text="{i18n>filterFechaLabel}" labelFor="filterFecha" />
+                                    <DateRangeSelection
+                                        id="filterFecha"
+                                        width="100%"
+                                        dateValue="{app>/filters/fechaDesde}"
+                                        secondDateValue="{app>/filters/fechaHasta}"
+                                        displayFormat="dd/MM/yyyy"
+                                        placeholder="{i18n>filterFechaPlaceholder}"
+                                        change=".onFilterChange" />
+                                </VBox>
+
+                                <VBox class="trackerFilterItem">
+                                    <Label text="{i18n>filterSearchLabel}" labelFor="filterSearch" />
+                                    <SearchField
+                                        id="filterSearch"
+                                        width="100%"
+                                        value="{app>/filters/searchQuery}"
+                                        placeholder="{i18n>filterSearchPlaceholder}"
+                                        search=".onFilterChange"
+                                        liveChange=".onSearchLiveChange" />
+                                </VBox>
+
+                                <VBox class="trackerFilterActions">
+                                    <Button
+                                        id="btnClearFilters"
+                                        text="{i18n>btnClearFilters}"
+                                        icon="sap-icon://clear-filter"
+                                        press=".onClearFilters" />
+                                </VBox>
+                            </HBox>
+                        </content>
+                    </Panel>
+
+                    <!-- Tabla Principal -->
+                    <Table
+                        id="registrosTable"
+                        inset="false"
+                        growing="true"
+                        growingThreshold="200"
+                        noDataText="{i18n>noDataText}"
+                        items="{
+                            path: '/RegistrosHH',
+                            parameters: {
+                                $expand: 'cliente,tipo,serviceManager',
+                                $orderby: 'fecha desc,codigo asc'
+                            },
+                            events: {
+                                dataReceived: '.onTableDataReceived',
+                                change: '.onTableBindingChange'
+                            }
+                        }">
+
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title
+                                    id="tableTitle"
+                                    text="{i18n>tableTitle} ({app>/kpi/totalTickets})"
+                                    level="H2" />
+                                <ToolbarSpacer />
+                                <Button
+                                    id="btnRefresh"
+                                    icon="sap-icon://refresh"
+                                    tooltip="{i18n>btnRefresh}"
+                                    press=".onRefresh" />
+                            </OverflowToolbar>
+                        </headerToolbar>
+
+                        <columns>
+                            <Column width="8rem">
+                                <Text text="{i18n>colCodigo}" />
+                            </Column>
+                            <Column minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="{i18n>colCliente}" />
+                            </Column>
+                            <Column width="8.5rem">
+                                <Text text="{i18n>colTipo}" />
+                            </Column>
+                            <Column minScreenWidth="Desktop" demandPopin="true" width="24%">
+                                <Text text="{i18n>colDescripcion}" />
+                            </Column>
+                            <Column width="7rem" minScreenWidth="Tablet" demandPopin="true">
+                                <Text text="{i18n>colFecha}" />
+                            </Column>
+                            <Column minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="{i18n>colFuncional}" />
+                            </Column>
+                            <Column minScreenWidth="Desktop" demandPopin="true">
+                                <Text text="{i18n>colServiceManager}" />
+                            </Column>
+                            <Column width="6.5rem" hAlign="End">
+                                <Text text="{i18n>colHH}" />
+                            </Column>
+                            <Column width="6rem" hAlign="Center">
+                                <Text text="{i18n>colAcciones}" />
+                            </Column>
+                        </columns>
+
+                        <items>
+                            <ColumnListItem vAlign="Middle">
+                                <cells>
+                                    <ObjectIdentifier title="{codigo}" />
+                                    <Text text="{cliente/nombre}" />
+                                    <ObjectStatus
+                                        text="{tipo/name}"
+                                        state="{path: 'tipo_code', formatter: '.formatter.tipoState'}"
+                                        icon="{path: 'tipo_code', formatter: '.formatter.tipoIcon'}" />
+                                    <Text text="{descripcion}" wrapping="true" />
+                                    <Text text="{path: 'fecha', formatter: '.formatter.formatFecha'}" />
+                                    <Text text="{funcional}" />
+                                    <Text text="{serviceManager/nombre}" />
+                                    <ObjectNumber
+                                        number="{path: 'hh', targetType: 'any', formatter: '.formatter.formatHH'}"
+                                        unit="HH" />
+                                    <HBox justifyContent="Center" renderType="Bare">
+                                        <Button
+                                            icon="sap-icon://edit"
+                                            type="Transparent"
+                                            tooltip="{i18n>btnEdit}"
+                                            press=".onOpenEditDialog" />
+                                        <Button
+                                            icon="sap-icon://delete"
+                                            type="Transparent"
+                                            tooltip="{i18n>btnDelete}"
+                                            press=".onDeleteRegistro" />
+                                    </HBox>
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+
+                </VBox>
+            </content>
+        </Page>
+    </App>
+</mvc:View>

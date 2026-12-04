@@ -1,0 +1,42 @@
+.trackerContent {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.trackerKpiRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.trackerKpiTile {
+    flex: 1 1 220px;
+    min-width: 210px;
+    width: auto !important;
+}
+
+.trackerFilterPanel {
+    margin-bottom: 1rem;
+}
+
+.trackerFilterGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.trackerFilterItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.trackerFilterActions {
+    display: flex;
+    justify-content: flex-start;
+    align-items: end;
+}

@@ -1,0 +1,19 @@
+ID;codigo;cliente_ID;tipo_code;descripcion;fecha;funcional;serviceManager_ID;hh
+a1b2c3d4-0001-4000-8000-000000000001;INC-4021;CLI-01;INC;Corrección de dump en BAPI de contabilización de factura MM (MIRO);2026-11-04;Camila Soto;SM-01;4.50
+a1b2c3d4-0002-4000-8000-000000000002;EVO-1180;CLI-02;EVO;Ampliación de reporte ALV de control de inventario de repuestos críticos;2026-11-06;Matías Herrera;SM-02;12.00
+a1b2c3d4-0003-4000-8000-000000000003;REQ-2095;CLI-03;REQ;Creación de formulario SmartForm para certificado de matrícula estudiantil;2026-11-09;Valentina Díaz;SM-03;8.50
+a1b2c3d4-0004-4000-8000-000000000004;PRY-0312;CLI-04;PRY;Desarrollo de interfaz OData V4 para integración de despachos en S/4HANA;2026-11-11;Sebastián Núñez;SM-04;16.00
+a1b2c3d4-0005-4000-8000-000000000005;SOP-8834;CLI-05;SOP;Análisis de reproceso de IDocs ORDERS05 bloqueados en cola de entrada;2026-11-13;Camila Soto;SM-01;3.00
+a1b2c3d4-0006-4000-8000-000000000006;INC-4058;CLI-02;INC;Ajuste en user-exit de validación de centro de costo en pedido ME21N;2026-11-15;Matías Herrera;SM-02;5.50
+a1b2c3d4-0007-4000-8000-000000000007;EVO-1204;CLI-01;EVO;Mejora de performance en extracción CDS View para ventas por tienda;2026-11-17;Diego Fuentes;SM-01;10.50
+a1b2c3d4-0008-4000-8000-000000000008;PRY-0318;CLI-06;PRY;Implementación de app Fiori personalizada para aprobación de órdenes PM;2026-11-19;Ignacio Castro;SM-02;20.00
+a1b2c3d4-0009-4000-8000-000000000009;REQ-2110;CLI-04;REQ;Nuevo campo Z en maestro de transportistas y actualización de BAdI SD;2026-11-21;Sebastián Núñez;SM-04;7.00
+a1b2c3d4-0010-4000-8000-000000000010;SOP-8891;CLI-03;SOP;Soporte en cierre contable FI-CA y revisión de jobs nocturnos fallidos;2026-11-23;Valentina Díaz;SM-03;4.00
+a1b2c3d4-0011-4000-8000-000000000011;INC-4102;CLI-05;INC;Resolución de error de redondeo en cálculo de impuestos en nota de crédito;2026-11-25;Diego Fuentes;SM-01;6.25
+a1b2c3d4-0012-4000-8000-000000000012;EVO-1225;CLI-04;EVO;Automatización de envío de guías de despacho electrónicas vía SAP CPI;2026-11-26;Sebastián Núñez;SM-04;14.00
+a1b2c3d4-0013-4000-8000-000000000013;PRY-0325;CLI-01;PRY;Migración de reportes clásicos a SAP Fiori Elements List Report en S/4HANA;2026-11-28;Camila Soto;SM-01;18.50
+a1b2c3d4-0014-4000-8000-000000000014;REQ-2134;CLI-06;REQ;Reporte de trazabilidad de mantención preventiva de flota minera;2026-11-30;Ignacio Castro;SM-02;9.00
+a1b2c3d4-0015-4000-8000-000000000015;SOP-8912;CLI-02;SOP;Revisión de bloqueos de tabla en carga masiva LSMW de materiales;2026-12-01;Matías Herrera;SM-02;2.50
+a1b2c3d4-0016-4000-8000-000000000016;INC-4139;CLI-03;INC;Corrección en servicio web SOAP de becas y actualización de certificados;2026-12-02;Valentina Díaz;SM-03;5.00
+a1b2c3d4-0017-4000-8000-000000000017;EVO-1240;CLI-05;EVO;Integración de alertas de quiebre de stock hacia Microsoft Teams;2026-12-02;Diego Fuentes;SM-01;11.00
+a1b2c3d4-0018-4000-8000-000000000018;PRY-0331;CLI-06;PRY;Pruebas integrales y ajuste de flujo Workflow flexible en compras MM;2026-12-03;Ignacio Castro;SM-02;15.00
