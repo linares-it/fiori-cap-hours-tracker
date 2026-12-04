@@ -108,9 +108,8 @@ fiori-cap-hours-tracker/
 
 ## Capturas de Pantalla
 
-> *Espacio reservado para capturas de pantalla de la aplicación en ejecución (ubicadas en `docs/assets/`).*
+### Vista Principal (KPIs, Filtros y Tabla)
+![Vista Principal](docs/assets/main-view.png)
 
-- **Vista Principal (KPIs, Filtros y Tabla):**
-  `<!-- ![Vista Principal](docs/assets/main-view.png) -->`
-- **Modal de Registro / Edición de HH:**
-  `<!-- ![Modal Registro HH](docs/assets/registro-modal.png) -->`
+### Modal de Registro / Edición de HH
+![Modal Registro HH](docs/assets/registro-modal.png)
