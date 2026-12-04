@@ -8,31 +8,41 @@ Aplicación web estilo **SAP Fiori** para el registro, seguimiento, filtrado y e
 
 ```text
 fiori-cap-hours-tracker/
-├── app/
-│   ├── index.html                        # Redirección automática a webapp/index.html
-│   └── webapp/                           # Frontend MVC SAPUI5 (tema sap_horizon vía CDN)
-│       ├── controller/Main.controller.js
-│       ├── css/style.css
-│       ├── i18n/i18n.properties
-│       ├── model/formatter.js
-│       ├── view/
-│       │   ├── Main.view.xml             # Cabecera KPI, filtros y tabla principal
-│       │   └── RegistroDialog.fragment.xml
-│       ├── Component.js
-│       ├── index.html
-│       └── manifest.json
-├── db/
-│   ├── schema.cds                        # Modelo relacional (Clientes, ServiceManagers, TiposTicket, RegistrosHH)
-│   └── data/                             # Datos iniciales de prueba en CSV
-│       ├── tracker-Clientes.csv
-│       ├── tracker-ServiceManagers.csv
-│       ├── tracker-TiposTicket.csv
-│       └── tracker-RegistrosHH.csv
-├── srv/
-│   ├── tracker-service.cds               # Exposición OData V4 en /odata/v4/tracker
-│   └── tracker-service.js                # Validaciones de negocio (before CREATE/UPDATE)
+├── docs/
+│   └── assets/                           # Capturas de pantalla para documentación
+│       └── .gitkeep
+├── src/                                  # Proyecto SAP CAP + SAPUI5
+│   ├── app/
+│   │   ├── index.html                    # Redirección automática a webapp/index.html
+│   │   └── webapp/                       # Frontend MVC SAPUI5 (tema sap_horizon vía CDN)
+│   │       ├── controller/Main.controller.js
+│   │       ├── css/style.css
+│   │       ├── i18n/
+│   │       │   ├── i18n.properties
+│   │       │   └── i18n_es_CL.properties
+│   │       ├── model/formatter.js
+│   │       ├── view/
+│   │       │   ├── Main.view.xml         # Cabecera KPI, filtros y tabla principal
+│   │       │   └── RegistroDialog.fragment.xml
+│   │       ├── Component.js
+│   │       ├── index.html
+│   │       └── manifest.json
+│   ├── db/
+│   │   ├── schema.cds                    # Modelo relacional (Clientes, ServiceManagers, TiposTicket, RegistrosHH)
+│   │   └── data/                         # Datos iniciales de prueba en CSV
+│   │       ├── tracker-Clientes.csv
+│   │       ├── tracker-ServiceManagers.csv
+│   │       ├── tracker-TiposTicket.csv
+│   │       └── tracker-RegistrosHH.csv
+│   ├── srv/
+│   │   ├── tracker-service.cds           # Exposición OData V4 en /odata/v4/tracker
+│   │   └── tracker-service.js            # Validaciones de negocio (before CREATE/UPDATE)
+│   ├── package-lock.json
+│   └── package.json
 ├── .gitignore
-└── package.json
+├── AGENTS.md
+├── LICENSE
+└── README.md
 ```
 
 ### Stack Tecnológico
@@ -66,12 +76,13 @@ fiori-cap-hours-tracker/
 
 ### Pasos
 
-1. Clonar el repositorio e instalar dependencias:
+1. Clonar el repositorio, ubicarse en `src/` e instalar dependencias:
    ```bash
+   cd src
    npm install
    ```
 
-2. Iniciar el servidor de desarrollo CAP:
+2. Iniciar el servidor de desarrollo CAP (desde `src/`):
    ```bash
    npx cds watch
    ```
@@ -87,18 +98,19 @@ fiori-cap-hours-tracker/
 ## Despliegue en Render (Servicio Único)
 
 1. Crear un nuevo **Web Service** en Render apuntando al repositorio.
-2. Configurar los comandos:
+2. En la configuración del servicio, definir:
+   - **Root Directory:** `src`
    - **Build Command:** `npm install`
    - **Start Command:** `npm start`
-3. Render expondrá tanto el frontend estático en `app/` como la API OData V4 en `/odata/v4/tracker` bajo el mismo dominio.
+3. Render expondrá tanto el frontend estático en `src/app/` como la API OData V4 en `/odata/v4/tracker` bajo el mismo dominio.
 
 ---
 
 ## Capturas de Pantalla
 
-> *Espacio reservado para capturas de pantalla de la aplicación en ejecución.*
+> *Espacio reservado para capturas de pantalla de la aplicación en ejecución (ubicadas en `docs/assets/`).*
 
 - **Vista Principal (KPIs, Filtros y Tabla):**
-  `<!-- ![Vista Principal](docs/screenshots/main-view.png) -->`
+  `<!-- ![Vista Principal](docs/assets/main-view.png) -->`
 - **Modal de Registro / Edición de HH:**
-  `<!-- ![Modal Registro HH](docs/screenshots/registro-modal.png) -->`
+  `<!-- ![Modal Registro HH](docs/assets/registro-modal.png) -->`

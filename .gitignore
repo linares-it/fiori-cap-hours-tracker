@@ -1,8 +1,12 @@
-node_modules/
-*.sqlite
-*.db
-.env
-*.xlsx
-gen/
-_out/
-dist/
+# Dependencias y artefactos de build (raíz, src/ y subdirectorios)
+**/node_modules/
+**/gen/
+**/_out/
+**/dist/
+
+# Bases de datos locales, variables de entorno, configuración privada y exportaciones
+**/*.sqlite
+**/*.db
+**/.env
+**/.cdsrc-private.json
+**/*.xlsx
