@@ -71,7 +71,7 @@ fiori-cap-hours-tracker/
 ## Instalación y Ejecución Local
 
 ### Requisitos Previos
-- **Node.js** `>= 22.12` (recomendado Node 22 LTS o superior, compatible con `node:sqlite` nativo utilizado por `@cap-js/sqlite`).
+- **Node.js** `22.13+` (recomendado Node 22 LTS o superior, compatible con `node:sqlite` nativo utilizado por `@cap-js/sqlite`).
 - **npm** instalado.
 
 ### Pasos

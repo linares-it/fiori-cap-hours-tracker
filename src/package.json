@@ -4,7 +4,7 @@
   "description": "MVP de control de horas de desarrollo y consultoría SAP (HH) con SAP CAP, OData V4, SQLite y OpenUI5.",
   "license": "MIT",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "start": "cds-serve --in-memory?",

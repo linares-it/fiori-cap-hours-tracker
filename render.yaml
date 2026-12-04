@@ -9,6 +9,6 @@ services:
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
-        value: 22.12.0
+        value: 22
       - key: CORS_ORIGIN
         value: https://linares-it.github.io
