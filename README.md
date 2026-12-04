@@ -1,5 +1,7 @@
 # Control de Horas SAP (HH) — MVP v0.1
 
+[![CI](https://github.com/linares-it/fiori-cap-hours-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/linares-it/fiori-cap-hours-tracker/actions/workflows/ci.yml)
+
 Aplicación web estilo **SAP Fiori** para el registro, seguimiento, filtrado y exportación de horas hombre (HH) de desarrollo y consultoría SAP. Diseñada para ejecutarse en local con `cds watch` y desplegarse como un único servicio monolítico en **Render** (frontend y backend bajo el mismo origen, sin problemas de CORS).
 
 ---

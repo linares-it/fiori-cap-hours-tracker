@@ -9,7 +9,8 @@
   "scripts": {
     "start": "cds-serve --in-memory?",
     "watch": "cds watch",
-    "build": "cds build --production"
+    "build": "cds build --production",
+    "test": "node --test"
   },
   "dependencies": {
     "@sap/cds": "^10",
