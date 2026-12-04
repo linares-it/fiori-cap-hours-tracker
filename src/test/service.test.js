@@ -117,6 +117,37 @@ describe('TrackerService & /health', () => {
         assert.equal(getRes.body.codigo, 'INC-9901');
     });
 
+    it('PATCH /odata/v4/tracker/RegistrosHH conserva cliente_ID, tipo_code y serviceManager_ID intactos', async () => {
+        const listRes = await requestJson(
+            `${SERVICE_PATH}/RegistrosHH?$top=1&$select=ID,codigo,cliente_ID,tipo_code,descripcion,fecha,funcional,serviceManager_ID,hh&$expand=cliente,tipo,serviceManager`
+        );
+        assert.equal(listRes.status, 200);
+        const existing = listRes.body.value[0];
+        assert.ok(existing.cliente_ID);
+        assert.ok(existing.tipo_code);
+        assert.ok(existing.serviceManager_ID);
+
+        const patchRes = await requestJson(`${SERVICE_PATH}/RegistrosHH(${existing.ID})`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+                codigo: existing.codigo,
+                cliente_ID: existing.cliente_ID,
+                tipo_code: existing.tipo_code,
+                descripcion: existing.descripcion,
+                fecha: existing.fecha,
+                funcional: existing.funcional,
+                serviceManager_ID: existing.serviceManager_ID,
+                hh: 6.75
+            })
+        });
+
+        assert.equal(patchRes.status, 200);
+        assert.equal(patchRes.body.cliente_ID, existing.cliente_ID);
+        assert.equal(patchRes.body.tipo_code, existing.tipo_code);
+        assert.equal(patchRes.body.serviceManager_ID, existing.serviceManager_ID);
+        assert.equal(Number(patchRes.body.hh), 6.75);
+    });
+
     it('POST /odata/v4/tracker/RegistrosHH rechaza datos inválidos con HTTP 400', async () => {
         const invalidCases = [
             {
