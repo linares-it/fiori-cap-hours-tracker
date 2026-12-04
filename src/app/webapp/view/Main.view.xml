@@ -113,7 +113,8 @@
                                         change=".onFilterChange"
                                         items="{
                                             path: '/Clientes',
-                                            parameters: { $orderby: 'nombre asc' }
+                                            parameters: { $orderby: 'nombre asc' },
+                                            events: { dataReceived: '.onCatalogDataReceived' }
                                         }">
                                         <core:Item key="{ID}" text="{nombre}" />
                                     </ComboBox>
@@ -131,7 +132,8 @@
                                         change=".onFilterChange"
                                         items="{
                                             path: '/TiposTicket',
-                                            parameters: { $orderby: 'name asc' }
+                                            parameters: { $orderby: 'name asc' },
+                                            events: { dataReceived: '.onCatalogDataReceived' }
                                         }">
                                         <core:Item key="{code}" text="{name} ({code})" />
                                     </ComboBox>
