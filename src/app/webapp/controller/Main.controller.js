@@ -12,7 +12,8 @@ sap.ui.define([
     "sap/ui/export/Spreadsheet",
     "sap/ui/export/library",
     "sap/tracker/hh/model/formatter",
-    "sap/tracker/hh/util/backendWakeup"
+    "sap/tracker/hh/util/backendWakeup",
+    "sap/tracker/hh/util/registroForm"
 ], function (
     Controller,
     Fragment,
@@ -27,7 +28,8 @@ sap.ui.define([
     Spreadsheet,
     exportLibrary,
     formatter,
-    backendWakeup
+    backendWakeup,
+    registroForm
 ) {
     "use strict";
 
@@ -183,27 +185,7 @@ sap.ui.define([
         },
 
         _createEmptyFormData: function () {
-            return {
-                mode: "create",
-                ID: "",
-                codigo: "",
-                cliente_ID: "",
-                tipo_code: "",
-                descripcion: "",
-                fecha: this._oIsoDateFormat.format(new Date()),
-                funcional: "",
-                serviceManager_ID: "",
-                hh: "",
-                saving: false,
-                errors: {
-                    codigo: "None",
-                    cliente_ID: "None",
-                    tipo_code: "None",
-                    fecha: "None",
-                    serviceManager_ID: "None",
-                    hh: "None"
-                }
-            };
+            return registroForm.createEmptyFormData(this._oIsoDateFormat.format(new Date()));
         },
 
         _buildActiveFilters: function () {
@@ -303,6 +285,13 @@ sap.ui.define([
                 return;
             }
             this._markBackendActivity();
+            if (this._oDialog && this._oDialog.isOpen()) {
+                Promise.resolve().then(() => {
+                    if (!this._bDestroyed && this._oDialog && this._oDialog.isOpen()) {
+                        this._syncDialogComboBoxes();
+                    }
+                });
+            }
         },
 
         onTableBindingChange: function () {
@@ -358,6 +347,34 @@ sap.ui.define([
             });
         },
 
+        _syncComboBoxSelection: function (sControlId, sKey) {
+            const oCombo = this.byId(sControlId);
+            if (!oCombo) {
+                return;
+            }
+            if (!sKey) {
+                oCombo.setSelectedKey("");
+                oCombo.setValue("");
+                return;
+            }
+            const oItem = typeof oCombo.getItemByKey === "function" ? oCombo.getItemByKey(sKey) : null;
+            if (oItem && typeof oCombo.setSelectedItem === "function") {
+                oCombo.setSelectedItem(oItem);
+            } else {
+                oCombo.setSelectedKey(sKey);
+            }
+        },
+
+        _syncDialogComboBoxes: function () {
+            const oFormModel = this.getView() && this.getView().getModel("form");
+            if (!oFormModel) {
+                return;
+            }
+            this._syncComboBoxSelection("inputCliente", oFormModel.getProperty("/cliente_ID"));
+            this._syncComboBoxSelection("inputTipo", oFormModel.getProperty("/tipo_code"));
+            this._syncComboBoxSelection("inputServiceManager", oFormModel.getProperty("/serviceManager_ID"));
+        },
+
         _ensureDialog: async function () {
             if (!this._oDialog) {
                 this._oDialog = await Fragment.load({
@@ -366,6 +383,18 @@ sap.ui.define([
                     controller: this
                 });
                 this.getView().addDependent(this._oDialog);
+
+                ["inputCliente", "inputTipo", "inputServiceManager"].forEach((sControlId) => {
+                    const oCombo = this.byId(sControlId);
+                    const oItemsBinding = oCombo && oCombo.getBinding("items");
+                    if (oItemsBinding && typeof oItemsBinding.attachChange === "function") {
+                        oItemsBinding.attachChange(() => {
+                            if (!this._bDestroyed && this._oDialog && this._oDialog.isOpen()) {
+                                this._syncDialogComboBoxes();
+                            }
+                        });
+                    }
+                });
             }
             return this._oDialog;
         },
@@ -373,6 +402,7 @@ sap.ui.define([
         onOpenCreateDialog: async function () {
             this.getView().getModel("form").setData(this._createEmptyFormData());
             const oDialog = await this._ensureDialog();
+            this._syncDialogComboBoxes();
             oDialog.open();
         },
 
@@ -380,22 +410,14 @@ sap.ui.define([
             const oContext = oEvent.getSource().getBindingContext();
             const oData = oContext.getObject();
 
-            const oFormData = this._createEmptyFormData();
-            oFormData.mode = "edit";
-            oFormData.ID = oData.ID;
-            oFormData.codigo = oData.codigo || "";
-            oFormData.cliente_ID = oData.cliente_ID || "";
-            oFormData.tipo_code = oData.tipo_code || "";
-            oFormData.descripcion = oData.descripcion || "";
-            oFormData.fecha = oData.fecha || "";
-            oFormData.funcional = oData.funcional || "";
-            oFormData.serviceManager_ID = oData.serviceManager_ID || "";
-            oFormData.hh = oData.hh !== undefined && oData.hh !== null
-                ? formatter.parseHH(oData.hh).toFixed(2)
-                : "";
+            const oFormData = registroForm.mapRegistroToFormData(oData, {
+                defaultDate: this._oIsoDateFormat.format(new Date()),
+                parseHH: formatter.parseHH
+            });
 
             this.getView().getModel("form").setData(oFormData);
             const oDialog = await this._ensureDialog();
+            this._syncDialogComboBoxes();
             oDialog.open();
         },
 
@@ -455,17 +477,7 @@ sap.ui.define([
                 return;
             }
 
-            const nHH = Number(formatter.parseHH(oData.hh).toFixed(2));
-            const oPayload = {
-                codigo: oData.codigo.trim(),
-                cliente_ID: oData.cliente_ID,
-                tipo_code: oData.tipo_code,
-                descripcion: (oData.descripcion || "").trim(),
-                fecha: oData.fecha,
-                funcional: (oData.funcional || "").trim(),
-                serviceManager_ID: oData.serviceManager_ID,
-                hh: nHH
-            };
+            const oPayload = registroForm.buildRegistroPayload(oData, formatter.parseHH);
 
             const bEdit = oData.mode === "edit";
             const sUrl = bEdit

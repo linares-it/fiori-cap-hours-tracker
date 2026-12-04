@@ -183,6 +183,7 @@
                         items="{
                             path: '/RegistrosHH',
                             parameters: {
+                                $select: 'ID,codigo,cliente_ID,tipo_code,descripcion,fecha,funcional,serviceManager_ID,hh',
                                 $expand: 'cliente,tipo,serviceManager',
                                 $orderby: 'fecha desc,codigo asc'
                             },
