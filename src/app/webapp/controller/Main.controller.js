@@ -6,11 +6,13 @@ sap.ui.define([
     "sap/ui/model/Filter",
     "sap/ui/model/FilterOperator",
     "sap/ui/model/FilterType",
+    "sap/m/BusyDialog",
     "sap/m/MessageBox",
     "sap/m/MessageToast",
     "sap/ui/export/Spreadsheet",
     "sap/ui/export/library",
-    "sap/tracker/hh/model/formatter"
+    "sap/tracker/hh/model/formatter",
+    "sap/tracker/hh/util/backendWakeup"
 ], function (
     Controller,
     Fragment,
@@ -19,11 +21,13 @@ sap.ui.define([
     Filter,
     FilterOperator,
     FilterType,
+    BusyDialog,
     MessageBox,
     MessageToast,
     Spreadsheet,
     exportLibrary,
-    formatter
+    formatter,
+    backendWakeup
 ) {
     "use strict";
 
@@ -37,12 +41,47 @@ sap.ui.define([
             this._oIsoDateFormat = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
             this._oDialog = null;
             this._iSearchTimer = null;
+            this._bDestroyed = false;
+            this._oWakeupBusyDialog = null;
+            this._bWakeupBusyOpen = false;
+            this._bWakeupErrorDialogOpen = false;
 
             const oFormModel = new JSONModel(this._createEmptyFormData());
             this.getView().setModel(oFormModel, "form");
+
+            this._oBackendWakeup = backendWakeup.createMonitor({
+                healthUrl: "/health",
+                onShowBusy: () => this._showWakeupBusy(),
+                onHideBusy: () => this._hideWakeupBusy(),
+                onRecovered: () => this._onBackendRecovered(),
+                onExhausted: () => this._onBackendExhausted()
+            });
+
+            this._fnVisibilityChange = this._onVisibilityChange.bind(this);
+            if (typeof document !== "undefined") {
+                document.addEventListener("visibilitychange", this._fnVisibilityChange);
+            }
         },
 
         onExit: function () {
+            this._bDestroyed = true;
+
+            if (this._fnVisibilityChange && typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", this._fnVisibilityChange);
+                this._fnVisibilityChange = null;
+            }
+            if (this._oBackendWakeup) {
+                this._oBackendWakeup.destroy();
+                this._oBackendWakeup = null;
+            }
+            if (this._oWakeupBusyDialog) {
+                if (this._bWakeupBusyOpen) {
+                    this._oWakeupBusyDialog.close();
+                    this._bWakeupBusyOpen = false;
+                }
+                this._oWakeupBusyDialog.destroy();
+                this._oWakeupBusyDialog = null;
+            }
             if (this._iSearchTimer) {
                 clearTimeout(this._iSearchTimer);
                 this._iSearchTimer = null;
@@ -51,6 +90,92 @@ sap.ui.define([
                 this._oDialog.destroy();
                 this._oDialog = null;
             }
+        },
+
+        _onVisibilityChange: function () {
+            if (typeof document !== "undefined" && document.visibilityState === "visible" && this._oBackendWakeup) {
+                this._oBackendWakeup.handleVisibilityReturn();
+            }
+        },
+
+        _markBackendActivity: function () {
+            if (this._oBackendWakeup) {
+                this._oBackendWakeup.markActivity();
+            }
+        },
+
+        _handleBackendError: function (oError) {
+            if (this._oBackendWakeup && backendWakeup.isWakeupError(oError)) {
+                this._oBackendWakeup.handleRequestError(oError);
+                return true;
+            }
+            return false;
+        },
+
+        _getWakeupBusyDialog: function () {
+            if (!this._oWakeupBusyDialog) {
+                this._oWakeupBusyDialog = new BusyDialog({
+                    title: this._getText("wakeupDialogTitle"),
+                    text: this._getText("wakeupDialogText")
+                });
+                this.getView().addDependent(this._oWakeupBusyDialog);
+            }
+            return this._oWakeupBusyDialog;
+        },
+
+        _showWakeupBusy: function () {
+            if (this._bDestroyed) {
+                return;
+            }
+            const oBusyDialog = this._getWakeupBusyDialog();
+            if (!this._bWakeupBusyOpen) {
+                this._bWakeupBusyOpen = true;
+                oBusyDialog.open();
+            }
+        },
+
+        _hideWakeupBusy: function () {
+            if (this._oWakeupBusyDialog && this._bWakeupBusyOpen) {
+                this._bWakeupBusyOpen = false;
+                this._oWakeupBusyDialog.close();
+            }
+        },
+
+        _refreshODataModel: function () {
+            const oView = this.getView();
+            const oComponent = this.getOwnerComponent && this.getOwnerComponent();
+            const oModel = (oView && oView.getModel()) || (oComponent && oComponent.getModel());
+            if (oModel && typeof oModel.refresh === "function") {
+                oModel.refresh();
+                return;
+            }
+            this.onRefresh();
+        },
+
+        _onBackendRecovered: function () {
+            if (this._bDestroyed) {
+                return;
+            }
+            this._refreshODataModel();
+            MessageToast.show(this._getText("msgEnvironmentReady"));
+        },
+
+        _onBackendExhausted: function () {
+            if (this._bDestroyed || this._bWakeupErrorDialogOpen) {
+                return;
+            }
+            this._bWakeupErrorDialogOpen = true;
+            MessageBox.error(this._getText("msgBackendUnavailable"), {
+                title: this._getText("titleBackendUnavailable"),
+                actions: [MessageBox.Action.RETRY, MessageBox.Action.CANCEL],
+                emphasizedAction: MessageBox.Action.RETRY,
+                onClose: (sAction) => {
+                    this._bWakeupErrorDialogOpen = false;
+                    if (!this._bDestroyed && sAction === MessageBox.Action.RETRY && this._oBackendWakeup) {
+                        this._oBackendWakeup.retry();
+                    }
+                }
+            });
         },
 
         _getText: function (sKey, aArgs) {
@@ -162,10 +287,22 @@ sap.ui.define([
         },
 
         onTableDataReceived: function (oEvent) {
-            if (oEvent && oEvent.getParameter("error")) {
+            const oError = oEvent && oEvent.getParameter("error");
+            if (oError) {
+                this._handleBackendError(oError);
                 return;
             }
+            this._markBackendActivity();
             this._updateKPIsFromTableBinding();
+        },
+
+        onCatalogDataReceived: function (oEvent) {
+            const oError = oEvent && oEvent.getParameter("error");
+            if (oError) {
+                this._handleBackendError(oError);
+                return;
+            }
+            this._markBackendActivity();
         },
 
         onTableBindingChange: function () {
@@ -188,6 +325,9 @@ sap.ui.define([
                 try {
                     aContexts = await oBinding.requestContexts(0, iTotalLength);
                 } catch (oError) {
+                    if (this._handleBackendError(oError)) {
+                        return;
+                    }
                     // Fallback to currently loaded contexts
                 }
             }
@@ -344,15 +484,22 @@ sap.ui.define([
                 });
 
                 if (!oResponse.ok) {
+                    if (this._handleBackendError(oResponse)) {
+                        return;
+                    }
                     const sErrorMsg = await this._extractErrorMessage(oResponse);
                     MessageBox.error(this._getText("msgSaveError", [sErrorMsg]));
                     return;
                 }
 
+                this._markBackendActivity();
                 this.onCloseDialog();
                 MessageToast.show(this._getText(bEdit ? "msgUpdateSuccess" : "msgCreateSuccess"));
                 this.onRefresh();
             } catch (oError) {
+                if (this._handleBackendError(oError)) {
+                    return;
+                }
                 MessageBox.error(this._getText("msgSaveError", [oError.message || "Error de red"]));
             } finally {
                 oFormModel.setProperty("/saving", false);
@@ -376,13 +523,20 @@ sap.ui.define([
                         const sUrl = SERVICE_BASE + "(" + encodeURIComponent(oData.ID) + ")";
                         const oResponse = await fetch(sUrl, { method: "DELETE" });
                         if (!oResponse.ok) {
+                            if (this._handleBackendError(oResponse)) {
+                                return;
+                            }
                             const sErrorMsg = await this._extractErrorMessage(oResponse);
                             MessageBox.error(this._getText("msgDeleteError", [sErrorMsg]));
                             return;
                         }
+                        this._markBackendActivity();
                         MessageToast.show(this._getText("msgDeleteSuccess"));
                         this.onRefresh();
                     } catch (oError) {
+                        if (this._handleBackendError(oError)) {
+                            return;
+                        }
                         MessageBox.error(this._getText("msgDeleteError", [oError.message || "Error de red"]));
                     } finally {
                         oAppModel.setProperty("/busy", false);
@@ -403,6 +557,7 @@ sap.ui.define([
             try {
                 const iCount = oBinding.isLengthFinal() ? oBinding.getLength() : 10000;
                 const aContexts = iCount > 0 ? await oBinding.requestContexts(0, iCount) : [];
+                this._markBackendActivity();
                 const aRows = aContexts
                     .map((oCtx) => (oCtx ? oCtx.getObject() : null))
                     .filter(Boolean);
@@ -451,6 +606,9 @@ sap.ui.define([
                 oSpreadsheet.destroy();
                 MessageToast.show(this._getText("msgExportSuccess"));
             } catch (oError) {
+                if (this._handleBackendError(oError)) {
+                    return;
+                }
                 MessageBox.error(oError.message || "Error al exportar a Excel.");
             } finally {
                 oAppModel.setProperty("/busy", false);
